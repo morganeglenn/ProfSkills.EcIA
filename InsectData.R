@@ -16,7 +16,7 @@ events <- events %>%
     eventID == "NS-INS-SN-149-AG4" ~ -5.277717,
     TRUE                           ~ decimalLongitude))
 
-#organizing sweep netting/bush beating data
+#organizing sweep netting/brush beating data
 
 sweep <- occ %>%
   filter(!grepl("-MT-", eventID)) %>%
