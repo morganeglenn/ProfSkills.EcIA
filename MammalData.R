@@ -66,20 +66,3 @@ rates <- detections %>%
   left_join(effort_by_side, by = "side") %>%
   mutate(per_100_camera_days = round(100 * detections / camera_days, 1))
 print(rates)
-
-p_rai <- ggplot(rates, aes(reorder(commonName, per_100_camera_days, sum),
-                           per_100_camera_days, fill = side)) +
-  geom_col(position = position_dodge(width = 0.8), width = 0.7) +
-  geom_text(aes(label = per_100_camera_days),
-            position = position_dodge(width = 0.8), hjust = -0.2, size = 4) +
-  coord_flip() +
-  scale_fill_manual(values = side_colours) +
-  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
-  labs(title    = "How often each animal was spotted",
-       subtitle = paste0("A repeat photo of the same animal within ", threshold_min,
-                         " minutes counts as one sighting"),
-       x = NULL, y = "Sightings per 100 days of camera time", fill = NULL) +
-  theme_minimal(base_size = 14) +
-  theme(panel.grid.major.y = element_blank(), legend.position = "top")
-print(p_rai)
-ggsave("mammal_detection_rate.png", p_rai, width = 8, height = 5, dpi = 300)
