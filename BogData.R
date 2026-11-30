@@ -1,8 +1,10 @@
+#preparing to import and read data
 library(readxl)
 library(dplyr)
 library(tidyr)
 library(ggplot2)
 
+#importing and assigning data paths
 path <- "Excel Bog.xlsx"
 events <- read_excel(path, sheet = "Sampling Events")
 occ <- read_excel(path, sheet = "Associated Occurrences")
@@ -56,6 +58,7 @@ composition <- occ %>%
             .groups = "drop")
 print(composition)
 
+#creating bog composition graph
 p <- ggplot(occ %>% left_join(events %>% select(eventID, habitat), by = "eventID"),
             aes(x = eventID, y = individualCount, fill = scientificName)) +
   geom_col()+
