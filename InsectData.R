@@ -3,13 +3,13 @@ library(dplyr)
 library(tidyr)
 library(ggplot2)
 
+#importing and assigning data
 path   <- "COMBINED INSECT DATA COPY.xlsx"
 events <- read_excel(path, sheet = "Sampling Events")
 occ    <- read_excel(path, sheet = "Associated Occurrences") %>%
   fill(eventID)
 
-#fixing coordinates
-
+#fixing coordinates in events table
 events <- events %>%
   mutate(decimalLongitude = case_when(
     eventID == "NS-INS-SN-149-AG3" ~ -5.278017,
@@ -17,7 +17,6 @@ events <- events %>%
     TRUE                           ~ decimalLongitude))
 
 #organizing sweep netting/brush beating data
-
 sweep <- occ %>%
   filter(!grepl("-MT-", eventID)) %>%
   group_by(eventID) %>%
@@ -29,8 +28,7 @@ sweep <- occ %>%
                      H = "Heathland", BG = "Bog", W = "Woodland",
                      B = "Bracken", AG = "Acid grassland", S = "Scrub"))
 
-#Figure 1: Individuals per sampling point
-
+#individuals per sampling point plot
 p_sweep <- ggplot(sweep, aes(habitat, individuals)) +
   geom_boxplot(outlier.shape = NA) +
   geom_jitter(width = 0.15, height = 0, alpha = 0.6) +
@@ -41,8 +39,7 @@ p_sweep <- ggplot(sweep, aes(habitat, individuals)) +
 print(p_sweep)
 ggsave("insect_sweep_by_habitat.png", p_sweep, width = 8, height = 5, dpi = 300)
 
-#Figure 2: map of sampling points
-
+#map of sampling points
 p_map <- ggplot(sweep, aes(decimalLongitude, decimalLatitude)) +
   geom_point(aes(size = individuals, colour = habitat), alpha = 0.7) +
   coord_quickmap() +
@@ -51,8 +48,7 @@ p_map <- ggplot(sweep, aes(decimalLongitude, decimalLatitude)) +
 print(p_map)
 ggsave("insect_sampling_map.png", p_map, width = 7, height = 7, dpi = 300)
 
-#moth trap data
-
+#organizing moth trap data
 moth_names <- tribble(
   ~scientificName,     ~commonName,
   "Athetis hospes", "Porter's Rustic",
@@ -86,8 +82,7 @@ moths <- occ %>%
   mutate(label = ifelse(is.na(commonName), scientificName,
                         paste0(commonName, "\n(", scientificName, ")")))
 
-#Figure 3: Individuals per moth species
-
+#individuals per moth species plot
 p_moth <- ggplot(moths, aes(reorder(label, individuals), individuals)) +
   geom_col() +
   coord_flip() +
