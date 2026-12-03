@@ -9,6 +9,7 @@ path <- "Excel Bog.xlsx"
 events <- read_excel(path, sheet = "Sampling Events")
 occ <- read_excel(path, sheet = "Associated Occurrences")
 
+#cleaning up events table
 events <- events %>%
   mutate(
     eventID = trimws(eventID),
@@ -18,6 +19,7 @@ events <- events %>%
   ) %>%
   filter(!is.na(habitat))
 
+#cleaning up occurrence table
 occ <- occ %>%
   filter(!is.na(occurrenceID)) %>%
   fill(eventID) %>%
@@ -33,6 +35,7 @@ occ <- occ %>%
     )
   )
 
+#categorizing sampling events
 site_metrics <- events %>%
   left_join(
     occ %>% group_by(eventID) %>%
@@ -45,6 +48,7 @@ site_metrics <- events %>%
 
 print(site_metrics)
 
+#categorizing by habitat, side, taxon
 site_metrics %>%
   group_by(habitat, side) %>%
   summarise(sites = n(), total = sum(abundance), mean_per_site = mean(abundance),
