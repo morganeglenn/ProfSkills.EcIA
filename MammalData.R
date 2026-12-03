@@ -4,6 +4,7 @@ library(tidyr)
 library(stringr)
 library(ggplot2)
 
+#importing and assigning data
 path          <- "event_ipt_MamGroup.xlsx"
 threshold_min <- 30
 
@@ -11,8 +12,10 @@ events <- read_excel(path, sheet = "Sampling Events")
 occ    <- read_excel(path, sheet = "Associated Occurences")
 stopifnot(ncol(events) == 15, ncol(occ) == 16)
 
+#colors for slopes to be reused throughout analysis
 side_colours <- c("North slope" = "#1B9E77", "South slope" = "#D95F02")
 
+#cleaning events table
 events <- events %>%
   select(eventID = 1, cameraID = 4, effort_text = 6, lat = 10, lon = 11) %>%
   mutate(
@@ -20,7 +23,9 @@ events <- events %>%
     side        = if_else(startsWith(eventID, "NS"), "North slope", "South slope"),
     lon         = -abs(lon),                     
     camera_days = unname(sapply(str_extract(effort_text, "^[0-9]+(/[0-9]+)?"),
-                                function(x) eval(parse(text = x)))))
+                          function(x) eval(parse(text = x)))))
+
+#cleaning occurrences table
 occ <- occ %>%
   select(eventID = 1, eventDate = 4, clock_time = 5, commonName = 8, scientificName = 9) %>%
   filter(!is.na(eventID)) %>%
@@ -37,6 +42,7 @@ print(setdiff(occ$eventID, events$eventID))
 cat("Events with no photos (they still count towards effort):\n")
 print(setdiff(events$eventID, occ$eventID))
 
+#turning photos into detections                                
 detections <- occ %>%
   arrange(datetime) %>%
   group_by(cameraID, scientificName) %>%
@@ -48,6 +54,7 @@ detections <- occ %>%
 
 cat("Photos:", nrow(occ), " Sightings:", nrow(detections), "\n")
 
+#summary per camera                               
 camera_summary <- events %>%
   group_by(cameraID, side, lat, lon) %>%
   summarise(camera_days = sum(camera_days), .groups = "drop") %>%
@@ -60,6 +67,7 @@ print(camera_summary)
 
 effort_by_side <- events %>% group_by(side) %>% summarise(camera_days = sum(camera_days))
 
+#detection rates by side & species
 rates <- detections %>%
   count(side, commonName, name = "detections") %>%
   complete(side, commonName, fill = list(detections = 0)) %>%    
